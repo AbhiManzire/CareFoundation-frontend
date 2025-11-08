@@ -1,0 +1,32 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  transpilePackages: ['react-icons'],
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '5000',
+        pathname: '/uploads/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com',
+        pathname: '/**',
+      },
+    ],
+    domains: [
+      "localhost",         // local backend
+      "caredigiworld.com", // your admin assets
+      "ui-avatars.com",    // avatar images
+      "images.unsplash.com", // unsplash images
+    ],
+  },
+  experimental: {
+    optimizePackageImports: ['react-icons'],
+  },
+};
+
+module.exports = nextConfig;
+
