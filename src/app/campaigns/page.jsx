@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import useCampaignStore from '@/store/campaignStore';
 import toast from 'react-hot-toast';
@@ -8,7 +8,10 @@ import Link from 'next/link';
 import { CampaignCardSkeleton } from '@/components/LoadingSkeleton';
 import { NoCampaignsFound, NoSearchResults } from '@/components/EmptyState';
 
-export default function CampaignsPage() {
+// Force dynamic rendering to prevent build-time errors
+export const dynamic = 'force-dynamic';
+
+function CampaignsPageContent() {
   const searchParams = useSearchParams();
   const { campaigns, isLoading, getCampaigns, searchCampaigns } = useCampaignStore();
   const [showDonorBanner, setShowDonorBanner] = useState(false);
@@ -422,6 +425,21 @@ export default function CampaignsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function CampaignsPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading campaigns...</p>
+        </div>
+      </div>
+    }>
+      <CampaignsPageContent />
+    </Suspense>
   );
 }
 
