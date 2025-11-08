@@ -5,6 +5,7 @@ import Cookies from 'js-cookie';
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api',
   timeout: 10000,
+  withCredentials: true, // Important for cross-origin requests with cookies
   headers: {
     'Content-Type': 'application/json',
   },
@@ -30,10 +31,23 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
+    // Log error for debugging
+    if (process.env.NODE_ENV === 'development') {
+      console.error('API Error:', {
+        message: error.message,
+        status: error.response?.status,
+        data: error.response?.data,
+        url: error.config?.url,
+        method: error.config?.method
+      });
+    }
+    
     if (error.response?.status === 401) {
       // Token expired or invalid
       Cookies.remove('token');
-      window.location.href = '/login';
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }

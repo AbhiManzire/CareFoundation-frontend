@@ -21,8 +21,12 @@ const useAuthStore = create(
           const response = await authService.login(credentials);
           const { token, user } = response;
           
+          if (!token || !user) {
+            throw new Error('Invalid response from server');
+          }
+          
           // Store token in cookie
-          Cookies.set('token', token, { expires: 7 });
+          Cookies.set('token', token, { expires: 7, secure: true, sameSite: 'none' });
           
           set({
             user,
@@ -34,9 +38,11 @@ const useAuthStore = create(
           
           return response;
         } catch (error) {
+          const errorMessage = error.response?.data?.message || error.message || 'Login failed';
+          console.error('Login error:', error);
           set({
             isLoading: false,
-            error: error.message || 'Login failed'
+            error: errorMessage
           });
           throw error;
         }
@@ -48,8 +54,12 @@ const useAuthStore = create(
           const response = await authService.register(userData);
           const { token, user } = response;
           
+          if (!token || !user) {
+            throw new Error('Invalid response from server');
+          }
+          
           // Store token in cookie
-          Cookies.set('token', token, { expires: 7 });
+          Cookies.set('token', token, { expires: 7, secure: true, sameSite: 'none' });
           
           set({
             user,
@@ -61,9 +71,11 @@ const useAuthStore = create(
           
           return response;
         } catch (error) {
+          const errorMessage = error.response?.data?.message || error.message || 'Registration failed';
+          console.error('Registration error:', error);
           set({
             isLoading: false,
-            error: error.message || 'Registration failed'
+            error: errorMessage
           });
           throw error;
         }
